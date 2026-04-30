@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email / Letter Opening Sentence Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #4f46e5;
+            --accent-soft: rgba(79, 70, 229, 0.1);
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 4rem 1rem;
+            line-height: 1.6;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* --- HEADER SECTION --- */
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+        }
+
+        /* --- BENTO LAYOUT --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2rem;
+        }
+
+        .main-card {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* --- INPUT STYLING --- */
+        .form-section h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+
+        .input-box {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- OUTPUT AREA --- */
+        #output-area {
+            margin-top: 2.5rem;
+            display: none;
+            border-top: 2px solid var(--border);
+            padding-top: 2rem;
+        }
+
+        .opener-result {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .opener-result:hover {
+            transform: scale(1.01);
+            border-color: var(--accent);
+        }
+
+        .copy-trigger {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .copy-trigger:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* --- VAULT / HISTORY --- */
+        .vault-card {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .vault-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .vault-item:last-child { border: none; }
+
+        .badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* --- ANIMATIONS & LOADERS --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            height: 60px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+        #toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: white; padding: 12px 24px;
+            border-radius: 99px; font-weight: 600; display: none; z-index: 100;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 850px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Disalin ke papan klip ✨</div>
+
+    <div class="wrapper">
+        <header>
+            <p>Artificial Intelligence Engine</p>
+            <h1>Executive Intelligence</h1>
+        </header>
+
+        <div class="dashboard-grid">
+            <main class="main-card">
+                <div class="form-section">
+                    <h3><i data-lucide="pen-tool" size="20"></i> Generator Protocol</h3>
+                    
+                    <div class="input-box">
+                        <label>Protokol Surat</label>
+                        <select id="letter_type">
+                            <option value="lamaran">Recruitment & Application</option>
+                            <option value="undangan">Corporate Invitation</option>
+                            <option value="keluhan">Technical Complaint</option>
+                            <option value="penawaran">Business Partnership</option>
+                        </select>
+                    </div>
+
+                    <div class="input-box">
+                        <label>Penerima Korespondensi</label>
+                        <input type="text" id="recipient" placeholder="Nama atau Jabatan Spesifik...">
+                    </div>
+
+                    <div class="input-box">
+                        <label>Detail Konteks</label>
+                        <textarea id="context" rows="4" placeholder="Jelaskan maksud dan tujuan surat ini secara ringkas..."></textarea>
+                    </div>
+
+                    <div class="input-box">
+                        <label>Tuning Bahasa (Tone)</label>
+                        <select id="tone">
+                            <option value="formal">High-Level Professional</option>
+                            <option value="santai">Semi-Formal / Casual</option>
+                            <option value="antusias">Persuasive / Enthusiastic</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-primary" id="exec-btn" onclick="runGeneration()">
+                        <span>EKSEKUSI PROSES</span>
+                        <i data-lucide="arrow-right" size="18"></i>
+                    </button>
+                </div>
+
+                <div id="output-area">
+                    <h3 style="margin-bottom: 1.5rem; font-size: 1rem;">
+                        <i data-lucide="cpu" size="18" color="var(--accent)"></i> 
+                        AI Generated Suggestions
+                    </h3>
+                    <div id="results-list"></div>
+                </div>
+            </main>
+
+            <aside class="side-panel">
+                <div class="vault-card">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between;">
+                        <span>Riwayat Terakhir</span>
+                        <i data-lucide="database" size="16"></i>
+                    </h3>
+                    <div id="history-list">
+                        </div>
+                </div>
+
+                <div class="vault-card" style="background: var(--primary); color: white;">
+                    <p style="font-size: 0.7rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px;">System Health</p>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                        <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                        <span style="font-size: 0.9rem; font-weight: 700;">Brain Engine</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = "";
+
+        // Fungsi Load History Awal
+        window.onload = () => {
+            lucide.createIcons();
+            loadHistory();
+        };
+
+        async function runGeneration() {
+            const btn = document.getElementById('exec-btn');
+            const outputArea = document.getElementById('output-area');
+            const list = document.getElementById('results-list');
+            
+            const payload = {
+                letter_type: document.getElementById('letter_type').value,
+                recipient: document.getElementById('recipient').value.trim(),
+                context: document.getElementById('context').value.trim(),
+                tone: document.getElementById('tone').value
+            };
+
+            if(!payload.recipient || !payload.context) {
+                alert("Mohon lengkapi parameter korespondensi.");
+                return;
+            }
+
+            // State: Processing
+            btn.disabled = true;
+            btn.innerHTML = `<span>MEMPROSES...</span>`;
+            outputArea.style.display = 'block';
+            list.innerHTML = `<div class="shimmer"></div><div class="shimmer"></div>`;
+
+            try {
+                const res = await fetch(`${BASE_URL}/openers/generate`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                list.innerHTML = "";
+
+                data.data.forEach((txt, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'opener-result';
+                    div.style.animationDelay = `${i * 0.15}s`;
+                    div.innerHTML = `
+                        <p style="font-size: 0.95rem; color: var(--text-main); font-weight: 500; padding-right: 40px;">${txt}</p>
+                        <button class="copy-trigger" onclick="copyContent(this, '${txt.replace(/'/g, "\\'")}')">
+                            <i data-lucide="copy" size="16"></i>
+                        </button>
+                    `;
+                    list.appendChild(div);
+                });
+
+                lucide.createIcons();
+                loadHistory();
+
+            } catch (err) {
+                list.innerHTML = `<p style="color: red">Gagal menghubungi server.</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>EKSEKUSI PROSES</span> <i data-lucide="arrow-right" size="18"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function loadHistory() {
+            const hList = document.getElementById('history-list');
+            try {
+                const res = await fetch(`${BASE_URL}/openers?per_page=5`);
+                const data = await res.json();
+                
+                if(data.data.length === 0) {
+                    hList.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">Belum ada riwayat.</p>`;
+                    return;
+                }
+
+                hList.innerHTML = data.data.map(o => `
+                    <div class="vault-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                            <span class="badge">${o.letter_type}</span>
+                            <small style="color: var(--text-muted); font-size: 0.65rem;">${new Date(o.created_at).toLocaleDateString()}</small>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-main); line-height: 1.4;">${o.content.substring(0, 70)}...</p>
+                    </div>
+                `).join("");
+
+            } catch(e) { console.error("Gagal muat riwayat."); }
+        }
+
+        function copyContent(btn, text) {
+            navigator.clipboard.writeText(text);
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+            
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="check" size="16" color="#10b981"></i>`;
+            lucide.createIcons();
+            setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 2000);
+        }
+    </script>
+</body>
+</html>
